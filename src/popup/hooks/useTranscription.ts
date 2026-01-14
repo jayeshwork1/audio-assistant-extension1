@@ -1,11 +1,18 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { TranscriptionResult } from '../../shared/types/transcription';
 import { STTProviderType } from '../../shared/types/providers';
+import { UserSettings } from '../../shared/types/settings';
 import { transcriptionClient } from '../../shared/services/transcription-client';
 import { transcriptHistoryService } from '../../shared/services/transcript-history-service';
 import { logger } from '../../shared/utils/logger';
 
-export const useTranscription = () => {
+export const useTranscription = (settings?: UserSettings) => {
+  // Update transcription client with settings whenever they change
+  useEffect(() => {
+    if (settings) {
+      transcriptionClient.setSettings(settings);
+    }
+  }, [settings]);
   const [isTranscribing, setIsTranscribing] = useState(false);
   const [currentTranscript, setCurrentTranscript] = useState('');
   const [lastResult, setLastResult] = useState<TranscriptionResult | null>(null);

@@ -2,8 +2,15 @@ import { transcriptionClient } from '../transcription-client';
 import { apiClient } from '../api-service';
 import { STTProviderType } from '../../types/providers';
 import { TranscriptionResult } from '../../types/transcription';
+import { DEFAULT_SETTINGS } from '../../types/settings';
 
 jest.mock('../api-service');
+jest.mock('../browser-stt-client', () => ({
+  browserSTTClient: {
+    transcribeAudio: jest.fn(),
+    isSupportedInBrowser: jest.fn(() => false),
+  },
+}));
 
 describe('TranscriptionClient', () => {
   const mockAudioBlob = new Blob(['mock audio'], { type: 'audio/webm' });
@@ -18,6 +25,12 @@ describe('TranscriptionClient', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    // Configure transcription client to use backend
+    transcriptionClient.setSettings({
+      ...DEFAULT_SETTINGS,
+      sendAudioToBackend: true,
+      sttProvider: STTProviderType.GROQ,
+    });
   });
 
   it('should successfully transcribe audio', async () => {

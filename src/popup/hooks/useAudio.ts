@@ -3,7 +3,10 @@ import { AudioMode, AudioSourceStatus } from '../../shared/types/audio';
 import { AudioCaptureService } from '../../shared/utils/audio';
 import { logger } from '../../shared/utils/logger';
 
-export const useAudio = (initialMode: AudioMode = 'mic-only') => {
+export const useAudio = (
+  initialMode: AudioMode = 'mic-only',
+  gainSettings?: { micGain: number; tabGain: number }
+) => {
   const [isRecording, setIsRecording] = useState(false);
   const [audioBlob, setAudioBlob] = useState<Blob | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -22,8 +25,11 @@ export const useAudio = (initialMode: AudioMode = 'mic-only') => {
   const startRecording = async (mode?: AudioMode) => {
     const activeMode = mode || selectedMode;
     setError(null);
+    setMicStatus('ready');
+    setTabStatus('ready');
+    
     try {
-      await audioServiceRef.current.startRecording(activeMode);
+      await audioServiceRef.current.startRecording(activeMode, gainSettings);
       setIsRecording(true);
       startVisualization();
       
@@ -32,6 +38,14 @@ export const useAudio = (initialMode: AudioMode = 'mic-only') => {
     } catch (err: any) {
       setError(err.message || 'Failed to start recording');
       logger.error('Recording error', err);
+      
+      // Update status based on error
+      if (activeMode === 'mic-only' || activeMode === 'mic+tab') {
+        if (err.message?.includes('Microphone')) setMicStatus('error');
+      }
+      if (activeMode === 'tab-only' || activeMode === 'mic+tab') {
+        if (err.message?.includes('tab') || err.message?.includes('Screen')) setTabStatus('error');
+      }
     }
   };
 

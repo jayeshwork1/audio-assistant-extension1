@@ -57,28 +57,44 @@ export const SUPPORTED_LANGUAGES = [
 
 export const STT_PROVIDERS = [
   {
+    id: STTProviderType.BROWSER,
+    name: "Browser Speech API",
+    description: "Free, Offline, Built-in",
+    isFree: true,
+    requiresBackend: false,
+    requiresApiKey: false,
+  },
+  {
     id: STTProviderType.GROQ,
     name: "Groq",
-    description: "Fast & Free",
+    description: "Fast & Free (Cloud)",
     isFree: true,
+    requiresBackend: true,
+    requiresApiKey: false,
   },
   {
     id: STTProviderType.WHISPER_CPP,
     name: "Whisper.cpp",
     description: "Local",
     isFree: true,
+    requiresBackend: true,
+    requiresApiKey: false,
   },
   {
     id: STTProviderType.OPENAI,
     name: "OpenAI",
     description: "Paid",
     isFree: false,
+    requiresBackend: true,
+    requiresApiKey: true,
   },
   {
     id: STTProviderType.CLAUDE,
     name: "Claude",
     description: "Paid",
     isFree: false,
+    requiresBackend: true,
+    requiresApiKey: true,
   },
 ];
 
@@ -103,6 +119,7 @@ export const API_BASE_URL = "https://localhost:7020";
 // Transcription API constants
 export const API_ENDPOINTS = {
   TRANSCRIBE: "/api/transcribe",
+  GENERATE_RESPONSE: "/api/generate-response", // For AI responses (Task 4)
 };
 
 export const TRANSCRIPTION_CONFIG = {
