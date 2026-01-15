@@ -1,0 +1,1427 @@
+npm warn Unknown env config "python". This will stop working in the next major version of npm.
+
+> audio-assistant-extension@1.0.0 test
+> jest
+
+FAIL src/shared/services/__tests__/context-awareness-service.test.ts
+  ● Console
+
+    console.debug
+      [DEBUG] Context detected from text {
+        textLength: 56,
+        context: {
+          meetingType: 'meeting',
+          domain: 'technical',
+          formality: 'casual',
+          urgency: 'high',
+          confidence: 0.9
+        }
+      }
+
+      at Object.debug (src/shared/utils/logger.ts:14:24)
+
+    console.debug
+      [DEBUG] Context detected from text {
+        textLength: 32,
+        context: {
+          meetingType: 'casual',
+          domain: 'general',
+          formality: 'casual',
+          urgency: 'low',
+          confidence: 0.5
+        }
+      }
+
+      at Object.debug (src/shared/utils/logger.ts:14:24)
+
+    console.debug
+      [DEBUG] Generated system prompt { promptLength: 174 }
+
+      at Object.debug (src/shared/utils/logger.ts:14:24)
+
+    console.debug
+      [DEBUG] Generated system prompt { promptLength: 232 }
+
+      at Object.debug (src/shared/utils/logger.ts:14:24)
+
+    console.debug
+      [DEBUG] Generated system prompt { promptLength: 116 }
+
+      at Object.debug (src/shared/utils/logger.ts:14:24)
+
+    console.debug
+      [DEBUG] Generated system prompt { promptLength: 146 }
+
+      at Object.debug (src/shared/utils/logger.ts:14:24)
+          at Array.forEach (<anonymous>)
+
+    console.debug
+      [DEBUG] Generated system prompt { promptLength: 154 }
+
+      at Object.debug (src/shared/utils/logger.ts:14:24)
+          at Array.forEach (<anonymous>)
+
+    console.debug
+      [DEBUG] Generated system prompt { promptLength: 142 }
+
+      at Object.debug (src/shared/utils/logger.ts:14:24)
+          at Array.forEach (<anonymous>)
+
+    console.debug
+      [DEBUG] Generated system prompt { promptLength: 137 }
+
+      at Object.debug (src/shared/utils/logger.ts:14:24)
+          at Array.forEach (<anonymous>)
+
+  ● ContextAwarenessService › detectFormality › should detect CASUAL with some contractions and exclamation marks
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "casual"
+    Received: "conversational"
+
+      176 |       const text = "It's great! We don't need to worry!";
+      177 |       const result = contextAwarenessService.detectFormality(text);
+    > 178 |       expect(result).toBe(Formality.CASUAL);
+          |                      ^
+      179 |     });
+      180 |
+      181 |     it('should detect PROFESSIONAL with balanced style', () => {
+
+      at Object.<anonymous> (src/shared/services/__tests__/context-awareness-service.test.ts:178:22)
+
+  ● ContextAwarenessService › generateSystemPrompt › should generate prompt for casual interview with urgency
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "in an interview"
+    Received string:    "You are a helpful AI assistant in a interview meeting discussing business topics.
+    Keep your tone professional but conversational. This is urgent, so prioritize speed over detail.
+    Provide clear, concise responses.
+    Respond in English."
+
+      296 |       const prompt = contextAwarenessService.generateSystemPrompt(context, 'English');
+      297 |
+    > 298 |       expect(prompt).toContain('in an interview');
+          |                      ^
+      299 |       expect(prompt).toContain('This is urgent');
+      300 |       expect(prompt).toContain('prioritize speed over detail');
+      301 |     });
+
+      at Object.<anonymous> (src/shared/services/__tests__/context-awareness-service.test.ts:298:22)
+
+FAIL src/shared/services/__tests__/conversation-memory-service.test.ts
+  ● Console
+
+    console.log
+      [INFO] Created new conversation session { sessionId: 'test-session-1768464109690' }
+
+      at Object.info (src/shared/utils/logger.ts:5:24)
+
+    console.log
+      [INFO] Created new conversation session { sessionId: 'test-session-1768464109733' }
+
+      at Object.info (src/shared/utils/logger.ts:5:24)
+
+    console.log
+      [INFO] Created new conversation session { sessionId: 'test-session-1768464109737' }
+
+      at Object.info (src/shared/utils/logger.ts:5:24)
+
+    console.error
+      [ERROR] Failed to add message to session Error: Session not found: test-session-1768464109737
+          at ConversationMemoryService.addMessage (/home/engine/project/src/shared/services/conversation-memory-service.ts:86:15)
+          at processTicksAndRejections (node:internal/process/task_queues:95:5)
+          at Object.<anonymous> (/home/engine/project/src/shared/services/__tests__/conversation-memory-service.test.ts:56:7)
+
+       6 |   },
+       7 |   error: (message: string, ...args: any[]) => {
+    >  8 |     console.error(`[ERROR] ${message}`, ...args);
+         |             ^
+       9 |   },
+      10 |   warn: (message: string, ...args: any[]) => {
+      11 |     console.warn(`[WARN] ${message}`, ...args);
+
+      at Object.error (src/shared/utils/logger.ts:8:13)
+      at ConversationMemoryService.addMessage (src/shared/services/conversation-memory-service.ts:108:14)
+      at Object.<anonymous> (src/shared/services/__tests__/conversation-memory-service.test.ts:56:7)
+
+    console.log
+      [INFO] Created new conversation session { sessionId: 'test-session-1768464109743' }
+
+      at Object.info (src/shared/utils/logger.ts:5:24)
+
+    console.error
+      [ERROR] Failed to add message to session Error: Session not found: test-session-1768464109743
+          at ConversationMemoryService.addMessage (/home/engine/project/src/shared/services/conversation-memory-service.ts:86:15)
+          at Object.<anonymous> (/home/engine/project/src/shared/services/__tests__/conversation-memory-service.test.ts:70:7)
+
+       6 |   },
+       7 |   error: (message: string, ...args: any[]) => {
+    >  8 |     console.error(`[ERROR] ${message}`, ...args);
+         |             ^
+       9 |   },
+      10 |   warn: (message: string, ...args: any[]) => {
+      11 |     console.warn(`[WARN] ${message}`, ...args);
+
+      at Object.error (src/shared/utils/logger.ts:8:13)
+      at ConversationMemoryService.addMessage (src/shared/services/conversation-memory-service.ts:108:14)
+      at Object.<anonymous> (src/shared/services/__tests__/conversation-memory-service.test.ts:70:7)
+
+    console.log
+      [INFO] Created new conversation session { sessionId: 'test-session-1768464109755' }
+
+      at Object.info (src/shared/utils/logger.ts:5:24)
+
+    console.error
+      [ERROR] Failed to add message to session Error: Session not found: test-session-1768464109755
+          at ConversationMemoryService.addMessage (/home/engine/project/src/shared/services/conversation-memory-service.ts:86:15)
+          at Object.<anonymous> (/home/engine/project/src/shared/services/__tests__/conversation-memory-service.test.ts:80:9)
+
+       6 |   },
+       7 |   error: (message: string, ...args: any[]) => {
+    >  8 |     console.error(`[ERROR] ${message}`, ...args);
+         |             ^
+       9 |   },
+      10 |   warn: (message: string, ...args: any[]) => {
+      11 |     console.warn(`[WARN] ${message}`, ...args);
+
+      at Object.error (src/shared/utils/logger.ts:8:13)
+      at ConversationMemoryService.addMessage (src/shared/services/conversation-memory-service.ts:108:14)
+      at Object.<anonymous> (src/shared/services/__tests__/conversation-memory-service.test.ts:80:9)
+
+    console.log
+      [INFO] Created new conversation session { sessionId: 'test-session-1768464109757' }
+
+      at Object.info (src/shared/utils/logger.ts:5:24)
+
+    console.error
+      [ERROR] Failed to add message to session Error: Session not found: non-existent-id
+          at ConversationMemoryService.addMessage (/home/engine/project/src/shared/services/conversation-memory-service.ts:86:15)
+          at Object.<anonymous> (/home/engine/project/src/shared/services/__tests__/conversation-memory-service.test.ts:91:7)
+
+       6 |   },
+       7 |   error: (message: string, ...args: any[]) => {
+    >  8 |     console.error(`[ERROR] ${message}`, ...args);
+         |             ^
+       9 |   },
+      10 |   warn: (message: string, ...args: any[]) => {
+      11 |     console.warn(`[WARN] ${message}`, ...args);
+
+      at Object.error (src/shared/utils/logger.ts:8:13)
+      at ConversationMemoryService.addMessage (src/shared/services/conversation-memory-service.ts:108:14)
+      at Object.<anonymous> (src/shared/services/__tests__/conversation-memory-service.test.ts:91:7)
+
+    console.log
+      [INFO] Created new conversation session { sessionId: 'test-session-1768464109759' }
+
+      at Object.info (src/shared/utils/logger.ts:5:24)
+
+    console.error
+      [ERROR] Failed to close session Error: Session not found: test-session-1768464109759
+          at ConversationMemoryService.closeSession (/home/engine/project/src/shared/services/conversation-memory-service.ts:213:15)
+          at Object.<anonymous> (/home/engine/project/src/shared/services/__tests__/conversation-memory-service.test.ts:97:7)
+
+       6 |   },
+       7 |   error: (message: string, ...args: any[]) => {
+    >  8 |     console.error(`[ERROR] ${message}`, ...args);
+         |             ^
+       9 |   },
+      10 |   warn: (message: string, ...args: any[]) => {
+      11 |     console.warn(`[WARN] ${message}`, ...args);
+
+      at Object.error (src/shared/utils/logger.ts:8:13)
+      at ConversationMemoryService.closeSession (src/shared/services/conversation-memory-service.ts:223:14)
+      at Object.<anonymous> (src/shared/services/__tests__/conversation-memory-service.test.ts:97:7)
+
+    console.log
+      [INFO] Created new conversation session { sessionId: 'test-session-1768464109761' }
+
+      at Object.info (src/shared/utils/logger.ts:5:24)
+
+    console.error
+      [ERROR] Failed to add message to session Error: Session not found: test-session-1768464109761
+          at ConversationMemoryService.addMessage (/home/engine/project/src/shared/services/conversation-memory-service.ts:86:15)
+          at Object.<anonymous> (/home/engine/project/src/shared/services/__tests__/conversation-memory-service.test.ts:122:9)
+
+       6 |   },
+       7 |   error: (message: string, ...args: any[]) => {
+    >  8 |     console.error(`[ERROR] ${message}`, ...args);
+         |             ^
+       9 |   },
+      10 |   warn: (message: string, ...args: any[]) => {
+      11 |     console.warn(`[WARN] ${message}`, ...args);
+
+      at Object.error (src/shared/utils/logger.ts:8:13)
+      at ConversationMemoryService.addMessage (src/shared/services/conversation-memory-service.ts:108:14)
+      at Object.<anonymous> (src/shared/services/__tests__/conversation-memory-service.test.ts:122:9)
+
+    console.log
+      [INFO] Created new conversation session { sessionId: 'test-session-1768464109762' }
+
+      at Object.info (src/shared/utils/logger.ts:5:24)
+
+    console.error
+      [ERROR] Failed to add message to session Error: Session not found: test-session-1768464109762
+          at ConversationMemoryService.addMessage (/home/engine/project/src/shared/services/conversation-memory-service.ts:86:15)
+          at Object.<anonymous> (/home/engine/project/src/shared/services/__tests__/conversation-memory-service.test.ts:122:9)
+
+       6 |   },
+       7 |   error: (message: string, ...args: any[]) => {
+    >  8 |     console.error(`[ERROR] ${message}`, ...args);
+         |             ^
+       9 |   },
+      10 |   warn: (message: string, ...args: any[]) => {
+      11 |     console.warn(`[WARN] ${message}`, ...args);
+
+      at Object.error (src/shared/utils/logger.ts:8:13)
+      at ConversationMemoryService.addMessage (src/shared/services/conversation-memory-service.ts:108:14)
+      at Object.<anonymous> (src/shared/services/__tests__/conversation-memory-service.test.ts:122:9)
+
+    console.log
+      [INFO] Created new conversation session { sessionId: 'test-session-1768464109764' }
+
+      at Object.info (src/shared/utils/logger.ts:5:24)
+
+    console.error
+      [ERROR] Failed to add message to session Error: Session not found: test-session-1768464109764
+          at ConversationMemoryService.addMessage (/home/engine/project/src/shared/services/conversation-memory-service.ts:86:15)
+          at Object.<anonymous> (/home/engine/project/src/shared/services/__tests__/conversation-memory-service.test.ts:122:9)
+
+       6 |   },
+       7 |   error: (message: string, ...args: any[]) => {
+    >  8 |     console.error(`[ERROR] ${message}`, ...args);
+         |             ^
+       9 |   },
+      10 |   warn: (message: string, ...args: any[]) => {
+      11 |     console.warn(`[WARN] ${message}`, ...args);
+
+      at Object.error (src/shared/utils/logger.ts:8:13)
+      at ConversationMemoryService.addMessage (src/shared/services/conversation-memory-service.ts:108:14)
+      at Object.<anonymous> (src/shared/services/__tests__/conversation-memory-service.test.ts:122:9)
+
+    console.log
+      [INFO] Created new conversation session { sessionId: 'test-session-1768464109765' }
+
+      at Object.info (src/shared/utils/logger.ts:5:24)
+
+    console.log
+      [INFO] Created new conversation session { sessionId: 'test-session-1768464109767' }
+
+      at Object.info (src/shared/utils/logger.ts:5:24)
+
+    console.log
+      [INFO] Created new conversation session { sessionId: 'test-session-1768464109769' }
+
+      at Object.info (src/shared/utils/logger.ts:5:24)
+
+    console.log
+      [INFO] Created new conversation session { sessionId: 'test-session-1768464109779' }
+
+      at Object.info (src/shared/utils/logger.ts:5:24)
+
+    console.log
+      [INFO] Created new conversation session { sessionId: 'test-session-1768464109808' }
+
+      at Object.info (src/shared/utils/logger.ts:5:24)
+
+    console.error
+      [ERROR] Failed to add message to session Error: Session not found: test-session-1768464109769
+          at ConversationMemoryService.addMessage (/home/engine/project/src/shared/services/conversation-memory-service.ts:86:15)
+          at Object.<anonymous> (/home/engine/project/src/shared/services/__tests__/conversation-memory-service.test.ts:194:7)
+
+       6 |   },
+       7 |   error: (message: string, ...args: any[]) => {
+    >  8 |     console.error(`[ERROR] ${message}`, ...args);
+         |             ^
+       9 |   },
+      10 |   warn: (message: string, ...args: any[]) => {
+      11 |     console.warn(`[WARN] ${message}`, ...args);
+
+      at Object.error (src/shared/utils/logger.ts:8:13)
+      at ConversationMemoryService.addMessage (src/shared/services/conversation-memory-service.ts:108:14)
+      at Object.<anonymous> (src/shared/services/__tests__/conversation-memory-service.test.ts:194:7)
+
+    console.log
+      [INFO] Created new conversation session { sessionId: 'test-session-1768464109809' }
+
+      at Object.info (src/shared/utils/logger.ts:5:24)
+
+    console.log
+      [INFO] Created new conversation session { sessionId: 'test-session-1768464109810' }
+
+      at Object.info (src/shared/utils/logger.ts:5:24)
+
+    console.log
+      [INFO] Created new conversation session { sessionId: 'test-session-1768464109810' }
+
+      at Object.info (src/shared/utils/logger.ts:5:24)
+
+    console.log
+      [INFO] Created new conversation session { sessionId: 'test-session-1768464109810' }
+
+      at Object.info (src/shared/utils/logger.ts:5:24)
+
+    console.log
+      [INFO] Created new conversation session { sessionId: 'test-session-1768464109811' }
+
+      at Object.info (src/shared/utils/logger.ts:5:24)
+
+    console.log
+      [INFO] Created new conversation session { sessionId: 'test-session-1768464109811' }
+
+      at Object.info (src/shared/utils/logger.ts:5:24)
+
+    console.log
+      [INFO] Created new conversation session { sessionId: 'test-session-1768464109811' }
+
+      at Object.info (src/shared/utils/logger.ts:5:24)
+
+    console.log
+      [INFO] Created new conversation session { sessionId: 'test-session-1768464109811' }
+
+      at Object.info (src/shared/utils/logger.ts:5:24)
+
+    console.log
+      [INFO] Created new conversation session { sessionId: 'test-session-1768464109812' }
+
+      at Object.info (src/shared/utils/logger.ts:5:24)
+
+    console.log
+      [INFO] Created new conversation session { sessionId: 'test-session-1768464109812' }
+
+      at Object.info (src/shared/utils/logger.ts:5:24)
+
+    console.log
+      [INFO] Created new conversation session { sessionId: 'test-session-1768464109812' }
+
+      at Object.info (src/shared/utils/logger.ts:5:24)
+
+    console.log
+      [INFO] Created new conversation session { sessionId: 'test-session-1768464109812' }
+
+      at Object.info (src/shared/utils/logger.ts:5:24)
+
+    console.log
+      [INFO] Created new conversation session { sessionId: 'test-session-1768464109813' }
+
+      at Object.info (src/shared/utils/logger.ts:5:24)
+
+    console.log
+      [INFO] Created new conversation session { sessionId: 'test-session-1768464109813' }
+
+      at Object.info (src/shared/utils/logger.ts:5:24)
+
+    console.log
+      [INFO] Created new conversation session { sessionId: 'test-session-1768464109813' }
+
+      at Object.info (src/shared/utils/logger.ts:5:24)
+
+    console.debug
+      [DEBUG] Listed sessions { totalSessions: 0, returnedSessions: 0 }
+
+      at Object.debug (src/shared/utils/logger.ts:14:24)
+
+    console.log
+      [INFO] Created new conversation session { sessionId: 'test-session-1768464109815' }
+
+      at Object.info (src/shared/utils/logger.ts:5:24)
+
+    console.error
+      [ERROR] Failed to add message to session Error: Session not found: test-session-1768464109815
+          at ConversationMemoryService.addMessage (/home/engine/project/src/shared/services/conversation-memory-service.ts:86:15)
+          at Object.<anonymous> (/home/engine/project/src/shared/services/__tests__/conversation-memory-service.test.ts:230:7)
+
+       6 |   },
+       7 |   error: (message: string, ...args: any[]) => {
+    >  8 |     console.error(`[ERROR] ${message}`, ...args);
+         |             ^
+       9 |   },
+      10 |   warn: (message: string, ...args: any[]) => {
+      11 |     console.warn(`[WARN] ${message}`, ...args);
+
+      at Object.error (src/shared/utils/logger.ts:8:13)
+      at ConversationMemoryService.addMessage (src/shared/services/conversation-memory-service.ts:108:14)
+      at Object.<anonymous> (src/shared/services/__tests__/conversation-memory-service.test.ts:230:7)
+
+    console.log
+      [INFO] Created new conversation session { sessionId: 'test-session-1768464109816' }
+
+      at Object.info (src/shared/utils/logger.ts:5:24)
+
+    console.error
+      [ERROR] Failed to close session Error: Session not found: test-session-1768464109816
+          at ConversationMemoryService.closeSession (/home/engine/project/src/shared/services/conversation-memory-service.ts:213:15)
+          at Object.<anonymous> (/home/engine/project/src/shared/services/__tests__/conversation-memory-service.test.ts:246:7)
+
+       6 |   },
+       7 |   error: (message: string, ...args: any[]) => {
+    >  8 |     console.error(`[ERROR] ${message}`, ...args);
+         |             ^
+       9 |   },
+      10 |   warn: (message: string, ...args: any[]) => {
+      11 |     console.warn(`[WARN] ${message}`, ...args);
+
+      at Object.error (src/shared/utils/logger.ts:8:13)
+      at ConversationMemoryService.closeSession (src/shared/services/conversation-memory-service.ts:223:14)
+      at Object.<anonymous> (src/shared/services/__tests__/conversation-memory-service.test.ts:246:7)
+
+    console.log
+      [INFO] Created new conversation session { sessionId: 'test-session-1768464109818' }
+
+      at Object.info (src/shared/utils/logger.ts:5:24)
+
+    console.error
+      [ERROR] Failed to add message to session Error: Session not found: test-session-1768464109818
+          at ConversationMemoryService.addMessage (/home/engine/project/src/shared/services/conversation-memory-service.ts:86:15)
+          at Object.<anonymous> (/home/engine/project/src/shared/services/__tests__/conversation-memory-service.test.ts:261:7)
+
+       6 |   },
+       7 |   error: (message: string, ...args: any[]) => {
+    >  8 |     console.error(`[ERROR] ${message}`, ...args);
+         |             ^
+       9 |   },
+      10 |   warn: (message: string, ...args: any[]) => {
+      11 |     console.warn(`[WARN] ${message}`, ...args);
+
+      at Object.error (src/shared/utils/logger.ts:8:13)
+      at ConversationMemoryService.addMessage (src/shared/services/conversation-memory-service.ts:108:14)
+      at Object.<anonymous> (src/shared/services/__tests__/conversation-memory-service.test.ts:261:7)
+
+    console.error
+      [ERROR] Failed to close session Error: Session not found: non-existent-id
+          at ConversationMemoryService.closeSession (/home/engine/project/src/shared/services/conversation-memory-service.ts:213:15)
+          at Object.<anonymous> (/home/engine/project/src/shared/services/__tests__/conversation-memory-service.test.ts:272:7)
+
+       6 |   },
+       7 |   error: (message: string, ...args: any[]) => {
+    >  8 |     console.error(`[ERROR] ${message}`, ...args);
+         |             ^
+       9 |   },
+      10 |   warn: (message: string, ...args: any[]) => {
+      11 |     console.warn(`[WARN] ${message}`, ...args);
+
+      at Object.error (src/shared/utils/logger.ts:8:13)
+      at ConversationMemoryService.closeSession (src/shared/services/conversation-memory-service.ts:223:14)
+      at Object.<anonymous> (src/shared/services/__tests__/conversation-memory-service.test.ts:272:7)
+
+    console.log
+      [INFO] Created new conversation session { sessionId: 'test-session-1768464109820' }
+
+      at Object.info (src/shared/utils/logger.ts:5:24)
+
+    console.debug
+      [DEBUG] No old sessions to clear { olderThanDays: 7 }
+
+      at Object.debug (src/shared/utils/logger.ts:14:24)
+
+    console.log
+      [INFO] Created new conversation session { sessionId: 'test-session-1768464109822' }
+
+      at Object.info (src/shared/utils/logger.ts:5:24)
+
+    console.debug
+      [DEBUG] No old sessions to clear { olderThanDays: 7 }
+
+      at Object.debug (src/shared/utils/logger.ts:14:24)
+
+    console.debug
+      [DEBUG] Listed sessions { totalSessions: 0, returnedSessions: 0 }
+
+      at Object.debug (src/shared/utils/logger.ts:14:24)
+
+    console.log
+      [INFO] Created new conversation session { sessionId: 'test-session-1768464109823' }
+
+      at Object.info (src/shared/utils/logger.ts:5:24)
+
+    console.debug
+      [DEBUG] No old sessions to clear { olderThanDays: 7 }
+
+      at Object.debug (src/shared/utils/logger.ts:14:24)
+
+    console.debug
+      [DEBUG] Listed sessions { totalSessions: 0, returnedSessions: 0 }
+
+      at Object.debug (src/shared/utils/logger.ts:14:24)
+
+  ● ConversationMemoryService › createSession › should create a new session with correct structure
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+    -   "id": StringMatching /^.{8,}-.{4}-.{4}-.{4}-.{8,}$/,
+    +   "id": "test-session-1768464109690",
+        "isActive": true,
+        "messages": Array [],
+      }
+
+      14 |       const session = await conversationMemoryService.createSession();
+      15 |
+    > 16 |       expect(session).toMatchObject({
+         |                       ^
+      17 |         id: expect.stringMatching(/^.{8,}-.{4}-.{4}-.{4}-.{8,}$/), // UUID pattern
+      18 |         messages: [],
+      19 |         isActive: true,
+
+      at Object.<anonymous> (src/shared/services/__tests__/conversation-memory-service.test.ts:16:23)
+
+  ● ConversationMemoryService › createSession › should store session in chrome.storage.local
+
+    expect(jest.fn()).toHaveBeenCalledWith(...expected)
+
+    Expected: ObjectContaining {"ai_conversations": ObjectContaining {"test-session-1768464109733": {"createdAt": 2026-01-15T08:01:49.733Z, "id": "test-session-1768464109733", "isActive": true, "messages": [], "updatedAt": 2026-01-15T08:01:49.733Z}}}
+
+    Number of calls: 0
+
+      26 |       const session = await conversationMemoryService.createSession();
+      27 |
+    > 28 |       expect(chrome.storage.local.set).toHaveBeenCalledWith(
+         |                                        ^
+      29 |         expect.objectContaining({
+      30 |           ai_conversations: expect.objectContaining({
+      31 |             [session.id]: session,
+
+      at Object.<anonymous> (src/shared/services/__tests__/conversation-memory-service.test.ts:28:40)
+
+  ● ConversationMemoryService › addMessage › should add message to existing session
+
+    Session not found: test-session-1768464109737
+
+      84 |
+      85 |       if (!session) {
+    > 86 |         throw new Error(`Session not found: ${sessionId}`);
+         |               ^
+      87 |       }
+      88 |
+      89 |       if (!session.isActive) {
+
+      at ConversationMemoryService.addMessage (src/shared/services/conversation-memory-service.ts:86:15)
+      at Object.<anonymous> (src/shared/services/__tests__/conversation-memory-service.test.ts:56:7)
+
+  ● ConversationMemoryService › addMessage › should update session updatedAt timestamp
+
+    Session not found: test-session-1768464109743
+
+      84 |
+      85 |       if (!session) {
+    > 86 |         throw new Error(`Session not found: ${sessionId}`);
+         |               ^
+      87 |       }
+      88 |
+      89 |       if (!session.isActive) {
+
+      at ConversationMemoryService.addMessage (src/shared/services/conversation-memory-service.ts:86:15)
+      at Object.<anonymous> (src/shared/services/__tests__/conversation-memory-service.test.ts:70:7)
+
+  ● ConversationMemoryService › addMessage › should enforce max 20 messages limit
+
+    Session not found: test-session-1768464109755
+
+      84 |
+      85 |       if (!session) {
+    > 86 |         throw new Error(`Session not found: ${sessionId}`);
+         |               ^
+      87 |       }
+      88 |
+      89 |       if (!session.isActive) {
+
+      at ConversationMemoryService.addMessage (src/shared/services/conversation-memory-service.ts:86:15)
+      at Object.<anonymous> (src/shared/services/__tests__/conversation-memory-service.test.ts:80:9)
+
+  ● ConversationMemoryService › addMessage › should throw error if session is not active
+
+    Session not found: test-session-1768464109759
+
+      211 |
+      212 |       if (!session) {
+    > 213 |         throw new Error(`Session not found: ${sessionId}`);
+          |               ^
+      214 |       }
+      215 |
+      216 |       session.isActive = false;
+
+      at ConversationMemoryService.closeSession (src/shared/services/conversation-memory-service.ts:213:15)
+      at Object.<anonymous> (src/shared/services/__tests__/conversation-memory-service.test.ts:97:7)
+
+  ● ConversationMemoryService › getContext › should return last 10 messages by default
+
+    Session not found: test-session-1768464109761
+
+      84 |
+      85 |       if (!session) {
+    > 86 |         throw new Error(`Session not found: ${sessionId}`);
+         |               ^
+      87 |       }
+      88 |
+      89 |       if (!session.isActive) {
+
+      at ConversationMemoryService.addMessage (src/shared/services/conversation-memory-service.ts:86:15)
+      at Object.<anonymous> (src/shared/services/__tests__/conversation-memory-service.test.ts:122:9)
+
+  ● ConversationMemoryService › getContext › should return specified number of messages when maxMessages provided
+
+    Session not found: test-session-1768464109762
+
+      84 |
+      85 |       if (!session) {
+    > 86 |         throw new Error(`Session not found: ${sessionId}`);
+         |               ^
+      87 |       }
+      88 |
+      89 |       if (!session.isActive) {
+
+      at ConversationMemoryService.addMessage (src/shared/services/conversation-memory-service.ts:86:15)
+      at Object.<anonymous> (src/shared/services/__tests__/conversation-memory-service.test.ts:122:9)
+
+  ● ConversationMemoryService › getContext › should return empty array if session not found
+
+    Session not found: test-session-1768464109764
+
+      84 |
+      85 |       if (!session) {
+    > 86 |         throw new Error(`Session not found: ${sessionId}`);
+         |               ^
+      87 |       }
+      88 |
+      89 |       if (!session.isActive) {
+
+      at ConversationMemoryService.addMessage (src/shared/services/conversation-memory-service.ts:86:15)
+      at Object.<anonymous> (src/shared/services/__tests__/conversation-memory-service.test.ts:122:9)
+
+  ● ConversationMemoryService › getSession › should return specific session
+
+    expect(received).toEqual(expected) // deep equality
+
+    Expected: {"createdAt": 2026-01-15T08:01:49.765Z, "id": "test-session-1768464109765", "isActive": true, "messages": [], "updatedAt": 2026-01-15T08:01:49.765Z}
+    Received: null
+
+      154 |       const retrievedSession = await conversationMemoryService.getSession(createdSession.id);
+      155 |
+    > 156 |       expect(retrievedSession).toEqual(createdSession);
+          |                                ^
+      157 |       expect(retrievedSession?.messages).toEqual([]);
+      158 |     });
+      159 |
+
+      at Object.<anonymous> (src/shared/services/__tests__/conversation-memory-service.test.ts:156:32)
+
+  ● ConversationMemoryService › getSession › should convert timestamp strings to Date objects
+
+    expect(received).toBeInstanceOf(expected)
+
+    Expected constructor: Date
+
+    Received value has no prototype
+    Received value: undefined
+
+      170 |       const retrievedSession = await conversationMemoryService.getSession(session.id);
+      171 |
+    > 172 |       expect(retrievedSession?.createdAt).toBeInstanceOf(Date);
+          |                                           ^
+      173 |       expect(retrievedSession?.updatedAt).toBeInstanceOf(Date);
+      174 |     });
+      175 |   });
+
+      at Object.<anonymous> (src/shared/services/__tests__/conversation-memory-service.test.ts:172:43)
+
+  ● ConversationMemoryService › listSessions › should list all sessions sorted by updatedAt descending
+
+    Session not found: test-session-1768464109769
+
+      84 |
+      85 |       if (!session) {
+    > 86 |         throw new Error(`Session not found: ${sessionId}`);
+         |               ^
+      87 |       }
+      88 |
+      89 |       if (!session.isActive) {
+
+      at ConversationMemoryService.addMessage (src/shared/services/conversation-memory-service.ts:86:15)
+      at Object.<anonymous> (src/shared/services/__tests__/conversation-memory-service.test.ts:194:7)
+
+  ● ConversationMemoryService › listSessions › should limit to max 10 sessions
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 10
+    Received length: 0
+    Received array:  []
+
+      216 |       const sessions = await conversationMemoryService.listSessions();
+      217 |
+    > 218 |       expect(sessions).toHaveLength(10);
+          |                        ^
+      219 |     });
+      220 |
+      221 |     it('should convert message timestamps', async () => {
+
+      at Object.<anonymous> (src/shared/services/__tests__/conversation-memory-service.test.ts:218:24)
+
+  ● ConversationMemoryService › listSessions › should convert message timestamps
+
+    Session not found: test-session-1768464109815
+
+      84 |
+      85 |       if (!session) {
+    > 86 |         throw new Error(`Session not found: ${sessionId}`);
+         |               ^
+      87 |       }
+      88 |
+      89 |       if (!session.isActive) {
+
+      at ConversationMemoryService.addMessage (src/shared/services/conversation-memory-service.ts:86:15)
+      at Object.<anonymous> (src/shared/services/__tests__/conversation-memory-service.test.ts:230:7)
+
+  ● ConversationMemoryService › closeSession › should set isActive to false
+
+    Session not found: test-session-1768464109816
+
+      211 |
+      212 |       if (!session) {
+    > 213 |         throw new Error(`Session not found: ${sessionId}`);
+          |               ^
+      214 |       }
+      215 |
+      216 |       session.isActive = false;
+
+      at ConversationMemoryService.closeSession (src/shared/services/conversation-memory-service.ts:213:15)
+      at Object.<anonymous> (src/shared/services/__tests__/conversation-memory-service.test.ts:246:7)
+
+  ● ConversationMemoryService › closeSession › should preserve session data
+
+    Session not found: test-session-1768464109818
+
+      84 |
+      85 |       if (!session) {
+    > 86 |         throw new Error(`Session not found: ${sessionId}`);
+         |               ^
+      87 |       }
+      88 |
+      89 |       if (!session.isActive) {
+
+      at ConversationMemoryService.addMessage (src/shared/services/conversation-memory-service.ts:86:15)
+      at Object.<anonymous> (src/shared/services/__tests__/conversation-memory-service.test.ts:261:7)
+
+  ● ConversationMemoryService › clearOldSessions › should not clear recent sessions
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 1
+    Received length: 0
+    Received array:  []
+
+      296 |       // Session should still exist
+      297 |       const sessions = await conversationMemoryService.listSessions();
+    > 298 |       expect(sessions).toHaveLength(1);
+          |                        ^
+      299 |       expect(sessions[0].id).toBe(session.id);
+      300 |     });
+      301 |
+
+      at Object.<anonymous> (src/shared/services/__tests__/conversation-memory-service.test.ts:298:24)
+
+  ● ConversationMemoryService › clearOldSessions › should use default 7 days if no parameter provided
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      311 |       // Verify session still exists (not old enough to clear)
+      312 |       const sessions = await conversationMemoryService.listSessions();
+    > 313 |       expect(sessions.some(s => s.id === session.id)).toBe(true);
+          |                                                       ^
+      314 |     });
+      315 |   });
+      316 | });
+
+      at Object.<anonymous> (src/shared/services/__tests__/conversation-memory-service.test.ts:313:55)
+
+FAIL src/shared/services/__tests__/ai-response-client.test.ts
+  ● Console
+
+    console.log
+      [INFO] Generating AI response {
+        provider: 'claude',
+        model: 'claude-3-sonnet',
+        textLength: 31,
+        hasContext: true
+      }
+
+      at Object.info (src/shared/utils/logger.ts:5:24)
+
+    console.log
+      [INFO] AI response generated successfully {
+        provider: 'claude',
+        model: 'claude-3-sonnet',
+        tokensUsed: 45,
+        processingTime: 1200,
+        actualProcessingTime: 1
+      }
+
+      at Object.info (src/shared/utils/logger.ts:5:24)
+
+    console.log
+      [INFO] Generating AI response {
+        provider: 'claude',
+        model: 'claude-3-sonnet',
+        textLength: 31,
+        hasContext: true
+      }
+
+      at Object.info (src/shared/utils/logger.ts:5:24)
+
+    console.log
+      [INFO] AI response generated successfully {
+        provider: 'claude',
+        model: 'claude-3-sonnet',
+        tokensUsed: 45,
+        processingTime: 1200,
+        actualProcessingTime: 0
+      }
+
+      at Object.info (src/shared/utils/logger.ts:5:24)
+
+    console.warn
+      [WARN] Context exceeds maximum of 10 messages, truncating { originalLength: 15 }
+
+       9 |   },
+      10 |   warn: (message: string, ...args: any[]) => {
+    > 11 |     console.warn(`[WARN] ${message}`, ...args);
+         |             ^
+      12 |   },
+      13 |   debug: (message: string, ...args: any[]) => {
+      14 |     if (isDev) console.debug(`[DEBUG] ${message}`, ...args);
+
+      at Object.warn (src/shared/utils/logger.ts:11:13)
+      at AIResponseClient.validateRequest (src/shared/services/ai-response-client.ts:121:14)
+      at AIResponseClient.generateResponse (src/shared/services/ai-response-client.ts:49:10)
+      at Object.<anonymous> (src/shared/services/__tests__/ai-response-client.test.ts:86:30)
+
+    console.log
+      [INFO] Generating AI response {
+        provider: 'claude',
+        model: 'claude-3-sonnet',
+        textLength: 31,
+        hasContext: true
+      }
+
+      at Object.info (src/shared/utils/logger.ts:5:24)
+
+    console.log
+      [INFO] AI response generated successfully {
+        provider: 'claude',
+        model: 'claude-3-sonnet',
+        tokensUsed: 45,
+        processingTime: 1200,
+        actualProcessingTime: 0
+      }
+
+      at Object.info (src/shared/utils/logger.ts:5:24)
+
+    console.log
+      [INFO] Generating AI response {
+        provider: 'claude',
+        model: 'claude-3-sonnet',
+        textLength: 31,
+        hasContext: true
+      }
+
+      at Object.info (src/shared/utils/logger.ts:5:24)
+
+    console.error
+      [ERROR] AI response generation failed Error: Invalid response format from AI backend
+          at AIResponseClient.generateResponse (/home/engine/project/src/shared/services/ai-response-client.ts:71:15)
+          at processTicksAndRejections (node:internal/process/task_queues:95:5)
+          at Object.<anonymous> (/home/engine/project/src/shared/services/__tests__/ai-response-client.test.ts:138:9)
+
+       6 |   },
+       7 |   error: (message: string, ...args: any[]) => {
+    >  8 |     console.error(`[ERROR] ${message}`, ...args);
+         |             ^
+       9 |   },
+      10 |   warn: (message: string, ...args: any[]) => {
+      11 |     console.warn(`[WARN] ${message}`, ...args);
+
+      at Object.error (src/shared/utils/logger.ts:8:13)
+      at AIResponseClient.generateResponse (src/shared/services/ai-response-client.ts:90:14)
+      at Object.<anonymous> (src/shared/services/__tests__/ai-response-client.test.ts:138:9)
+
+    console.log
+      [INFO] Generating AI response {
+        provider: 'claude',
+        model: 'claude-3-sonnet',
+        textLength: 31,
+        hasContext: true
+      }
+
+      at Object.info (src/shared/utils/logger.ts:5:24)
+
+    console.error
+      [ERROR] AI response generation failed { response: { status: 400, data: { message: 'Invalid provider' } } }
+
+       6 |   },
+       7 |   error: (message: string, ...args: any[]) => {
+    >  8 |     console.error(`[ERROR] ${message}`, ...args);
+         |             ^
+       9 |   },
+      10 |   warn: (message: string, ...args: any[]) => {
+      11 |     console.warn(`[WARN] ${message}`, ...args);
+
+      at Object.error (src/shared/utils/logger.ts:8:13)
+      at AIResponseClient.generateResponse (src/shared/services/ai-response-client.ts:90:14)
+      at Object.<anonymous> (src/shared/services/__tests__/ai-response-client.test.ts:150:7)
+
+    console.log
+      [INFO] Generating AI response {
+        provider: 'claude',
+        model: 'claude-3-sonnet',
+        textLength: 31,
+        hasContext: true
+      }
+
+      at Object.info (src/shared/utils/logger.ts:5:24)
+
+    console.error
+      [ERROR] AI response generation failed { response: { status: 401, data: { message: 'Unauthorized' } } }
+
+       6 |   },
+       7 |   error: (message: string, ...args: any[]) => {
+    >  8 |     console.error(`[ERROR] ${message}`, ...args);
+         |             ^
+       9 |   },
+      10 |   warn: (message: string, ...args: any[]) => {
+      11 |     console.warn(`[WARN] ${message}`, ...args);
+
+      at Object.error (src/shared/utils/logger.ts:8:13)
+      at AIResponseClient.generateResponse (src/shared/services/ai-response-client.ts:90:14)
+      at Object.<anonymous> (src/shared/services/__tests__/ai-response-client.test.ts:159:7)
+
+    console.log
+      [INFO] Generating AI response {
+        provider: 'claude',
+        model: 'claude-3-sonnet',
+        textLength: 31,
+        hasContext: true
+      }
+
+      at Object.info (src/shared/utils/logger.ts:5:24)
+
+    console.error
+      [ERROR] AI response generation failed { response: { status: 429, data: { message: 'Rate limit exceeded' } } }
+
+       6 |   },
+       7 |   error: (message: string, ...args: any[]) => {
+    >  8 |     console.error(`[ERROR] ${message}`, ...args);
+         |             ^
+       9 |   },
+      10 |   warn: (message: string, ...args: any[]) => {
+      11 |     console.warn(`[WARN] ${message}`, ...args);
+
+      at Object.error (src/shared/utils/logger.ts:8:13)
+      at AIResponseClient.generateResponse (src/shared/services/ai-response-client.ts:90:14)
+      at Object.<anonymous> (src/shared/services/__tests__/ai-response-client.test.ts:168:7)
+
+    console.log
+      [INFO] Generating AI response {
+        provider: 'claude',
+        model: 'claude-3-sonnet',
+        textLength: 31,
+        hasContext: true
+      }
+
+      at Object.info (src/shared/utils/logger.ts:5:24)
+
+    console.error
+      [ERROR] AI response generation failed { response: { status: 500, data: { message: 'Server error' } } }
+
+       6 |   },
+       7 |   error: (message: string, ...args: any[]) => {
+    >  8 |     console.error(`[ERROR] ${message}`, ...args);
+         |             ^
+       9 |   },
+      10 |   warn: (message: string, ...args: any[]) => {
+      11 |     console.warn(`[WARN] ${message}`, ...args);
+
+      at Object.error (src/shared/utils/logger.ts:8:13)
+      at AIResponseClient.generateResponse (src/shared/services/ai-response-client.ts:90:14)
+      at Object.<anonymous> (src/shared/services/__tests__/ai-response-client.test.ts:177:7)
+
+    console.log
+      [INFO] Generating AI response {
+        provider: 'claude',
+        model: 'claude-3-sonnet',
+        textLength: 31,
+        hasContext: true
+      }
+
+      at Object.info (src/shared/utils/logger.ts:5:24)
+
+    console.error
+      [ERROR] AI response generation failed { code: 'ECONNABORTED', message: 'timeout of 30000ms exceeded' }
+
+       6 |   },
+       7 |   error: (message: string, ...args: any[]) => {
+    >  8 |     console.error(`[ERROR] ${message}`, ...args);
+         |             ^
+       9 |   },
+      10 |   warn: (message: string, ...args: any[]) => {
+      11 |     console.warn(`[WARN] ${message}`, ...args);
+
+      at Object.error (src/shared/utils/logger.ts:8:13)
+      at AIResponseClient.generateResponse (src/shared/services/ai-response-client.ts:90:14)
+      at Object.<anonymous> (src/shared/services/__tests__/ai-response-client.test.ts:187:7)
+
+    console.log
+      [INFO] Generating AI response {
+        provider: 'claude',
+        model: 'claude-3-sonnet',
+        textLength: 31,
+        hasContext: true
+      }
+
+      at Object.info (src/shared/utils/logger.ts:5:24)
+
+    console.error
+      [ERROR] AI response generation failed { code: 'ERR_NETWORK', message: 'Network Error' }
+
+       6 |   },
+       7 |   error: (message: string, ...args: any[]) => {
+    >  8 |     console.error(`[ERROR] ${message}`, ...args);
+         |             ^
+       9 |   },
+      10 |   warn: (message: string, ...args: any[]) => {
+      11 |     console.warn(`[WARN] ${message}`, ...args);
+
+      at Object.error (src/shared/utils/logger.ts:8:13)
+      at AIResponseClient.generateResponse (src/shared/services/ai-response-client.ts:90:14)
+      at Object.<anonymous> (src/shared/services/__tests__/ai-response-client.test.ts:197:7)
+
+    console.log
+      [INFO] Generating AI response {
+        provider: 'claude',
+        model: 'claude-3-sonnet',
+        textLength: 31,
+        hasContext: true
+      }
+
+      at Object.info (src/shared/utils/logger.ts:5:24)
+
+    console.error
+      [ERROR] AI response generation failed { message: 'Some error' }
+
+       6 |   },
+       7 |   error: (message: string, ...args: any[]) => {
+    >  8 |     console.error(`[ERROR] ${message}`, ...args);
+         |             ^
+       9 |   },
+      10 |   warn: (message: string, ...args: any[]) => {
+      11 |     console.warn(`[WARN] ${message}`, ...args);
+
+      at Object.error (src/shared/utils/logger.ts:8:13)
+      at AIResponseClient.generateResponse (src/shared/services/ai-response-client.ts:90:14)
+      at Object.<anonymous> (src/shared/services/__tests__/ai-response-client.test.ts:206:7)
+
+    console.log
+      [INFO] Generating AI response {
+        provider: 'claude',
+        model: 'claude-3-sonnet',
+        textLength: 31,
+        hasContext: true
+      }
+
+      at Object.info (src/shared/utils/logger.ts:5:24)
+
+    console.error
+      [ERROR] AI response generation failed {}
+
+       6 |   },
+       7 |   error: (message: string, ...args: any[]) => {
+    >  8 |     console.error(`[ERROR] ${message}`, ...args);
+         |             ^
+       9 |   },
+      10 |   warn: (message: string, ...args: any[]) => {
+      11 |     console.warn(`[WARN] ${message}`, ...args);
+
+      at Object.error (src/shared/utils/logger.ts:8:13)
+      at AIResponseClient.generateResponse (src/shared/services/ai-response-client.ts:90:14)
+      at Object.<anonymous> (src/shared/services/__tests__/ai-response-client.test.ts:213:7)
+
+  ● AIResponseClient › generateResponse › should handle invalid response format
+
+    expect(received).rejects.toThrow(expected)
+
+    Expected substring: "Invalid response format from AI backend"
+    Received message:   "AI response generation failed"
+
+          169 |     } else {
+          170 |       // For generic errors, always return the same consistent message
+        > 171 |       return new Error('AI response generation failed');
+              |              ^
+          172 |     }
+          173 |   }
+          174 | }
+
+      at AIResponseClient.handleError (src/shared/services/ai-response-client.ts:171:14)
+      at AIResponseClient.generateResponse (src/shared/services/ai-response-client.ts:91:18)
+      at Object.<anonymous> (src/shared/services/__tests__/ai-response-client.test.ts:138:9)
+      at Object.toThrow (node_modules/expect/build/index.js:218:22)
+      at Object.<anonymous> (src/shared/services/__tests__/ai-response-client.test.ts:139:20)
+
+PASS src/shared/utils/__tests__/wav-encoder.test.ts
+  ● Console
+
+    console.log
+      [INFO] WAV encoded { sampleRate: 16000, channels: 1, duration: 1, size: 32044 }
+
+      at Object.info (src/shared/utils/logger.ts:5:24)
+
+    console.log
+      [INFO] WAV encoded { sampleRate: 16000, channels: 2, duration: 1, size: 64044 }
+
+      at Object.info (src/shared/utils/logger.ts:5:24)
+
+    console.log
+      [INFO] WAV encoded { sampleRate: 48000, channels: 1, duration: 1, size: 96044 }
+
+      at Object.info (src/shared/utils/logger.ts:5:24)
+
+PASS src/popup/hooks/__tests__/useTranscription.test.ts
+PASS src/shared/utils/__tests__/audio-context-manager.test.ts
+  ● Console
+
+    console.log
+      [INFO] AudioContext created { sampleRate: 16000 }
+
+      at Object.info (src/shared/utils/logger.ts:5:24)
+
+    console.log
+      [INFO] AudioContext created { sampleRate: 16000 }
+
+      at Object.info (src/shared/utils/logger.ts:5:24)
+
+    console.log
+      [INFO] AudioContext created { sampleRate: 16000 }
+
+      at Object.info (src/shared/utils/logger.ts:5:24)
+
+    console.log
+      [INFO] AudioContext closed
+
+      at Object.info (src/shared/utils/logger.ts:5:24)
+
+    console.log
+      [INFO] AudioContext created { sampleRate: 16000 }
+
+      at Object.info (src/shared/utils/logger.ts:5:24)
+
+    console.log
+      [INFO] AudioContext created { sampleRate: 16000 }
+
+      at Object.info (src/shared/utils/logger.ts:5:24)
+
+    console.log
+      [INFO] AudioContext suspended
+
+      at Object.info (src/shared/utils/logger.ts:5:24)
+
+    console.log
+      [INFO] AudioContext resumed
+
+      at Object.info (src/shared/utils/logger.ts:5:24)
+
+    console.log
+      [INFO] AudioContext created { sampleRate: 16000 }
+
+      at Object.info (src/shared/utils/logger.ts:5:24)
+
+    console.log
+      [INFO] AudioContext created { sampleRate: 16000 }
+
+      at Object.info (src/shared/utils/logger.ts:5:24)
+
+    console.log
+      [INFO] AudioContext suspended
+
+      at Object.info (src/shared/utils/logger.ts:5:24)
+
+    console.log
+      [INFO] AudioContext created { sampleRate: 16000 }
+
+      at Object.info (src/shared/utils/logger.ts:5:24)
+
+    console.log
+      [INFO] AudioContext closed
+
+      at Object.info (src/shared/utils/logger.ts:5:24)
+
+    console.log
+      [INFO] AudioContext created { sampleRate: 16000 }
+
+      at Object.info (src/shared/utils/logger.ts:5:24)
+
+    console.log
+      [INFO] AudioContext created { sampleRate: 16000 }
+
+      at Object.info (src/shared/utils/logger.ts:5:24)
+
+    console.log
+      [INFO] AudioContext created { sampleRate: 16000 }
+
+      at Object.info (src/shared/utils/logger.ts:5:24)
+
+PASS src/shared/services/__tests__/response-style-service.test.ts
+PASS src/popup/components/__tests__/TranscriptHistory.test.tsx
+PASS src/__tests__/audio-mixer.test.ts
+  ● Console
+
+    console.log
+      [INFO] AudioContext created { sampleRate: undefined }
+
+      at Object.info (src/shared/utils/logger.ts:5:24)
+
+PASS src/popup/hooks/__tests__/useAIResponse.test.ts
+PASS src/popup/components/__tests__/ProviderIndicator.test.tsx
+PASS src/shared/services/__tests__/browser-stt-client.test.ts
+PASS src/popup/components/__tests__/TranscriptDisplay.test.tsx
+PASS src/popup/components/__tests__/AIResponseDisplay.test.tsx
+PASS src/popup/components/__tests__/ResponseStyleSelector.test.tsx
+PASS src/shared/services/__tests__/transcription-client.test.ts (9.159 s)
+  ● Console
+
+    console.warn
+      [WARN] Transcription attempt 1 failed, retrying... { code: 'ERR_NETWORK', message: 'Network Error' }
+
+       9 |   },
+      10 |   warn: (message: string, ...args: any[]) => {
+    > 11 |     console.warn(`[WARN] ${message}`, ...args);
+         |             ^
+      12 |   },
+      13 |   debug: (message: string, ...args: any[]) => {
+      14 |     if (isDev) console.debug(`[DEBUG] ${message}`, ...args);
+
+      at Object.warn (src/shared/utils/logger.ts:11:13)
+      at TranscriptionClient.transcribeWithBackend (src/shared/services/transcription-client.ts:107:18)
+      at TranscriptionClient.transcribeAudio (src/shared/services/transcription-client.ts:33:12)
+      at Object.<anonymous> (src/shared/services/__tests__/transcription-client.test.ts:88:5)
+
+    console.log
+      [INFO] Retry attempt 1 for transcription
+
+      at Object.info (src/shared/utils/logger.ts:5:24)
+
+    console.warn
+      [WARN] Transcription attempt 2 failed, retrying... { code: 'ERR_NETWORK', message: 'Network Error' }
+
+       9 |   },
+      10 |   warn: (message: string, ...args: any[]) => {
+    > 11 |     console.warn(`[WARN] ${message}`, ...args);
+         |             ^
+      12 |   },
+      13 |   debug: (message: string, ...args: any[]) => {
+      14 |     if (isDev) console.debug(`[DEBUG] ${message}`, ...args);
+
+      at Object.warn (src/shared/utils/logger.ts:11:13)
+      at TranscriptionClient.transcribeWithBackend (src/shared/services/transcription-client.ts:107:18)
+      at TranscriptionClient.transcribeAudio (src/shared/services/transcription-client.ts:33:12)
+      at Object.<anonymous> (src/shared/services/__tests__/transcription-client.test.ts:88:5)
+
+    console.log
+      [INFO] Retry attempt 2 for transcription
+
+      at Object.info (src/shared/utils/logger.ts:5:24)
+
+    console.warn
+      [WARN] Transcription attempt 1 failed, retrying... { code: 'ECONNABORTED', message: 'timeout of 60000ms exceeded' }
+
+       9 |   },
+      10 |   warn: (message: string, ...args: any[]) => {
+    > 11 |     console.warn(`[WARN] ${message}`, ...args);
+         |             ^
+      12 |   },
+      13 |   debug: (message: string, ...args: any[]) => {
+      14 |     if (isDev) console.debug(`[DEBUG] ${message}`, ...args);
+
+      at Object.warn (src/shared/utils/logger.ts:11:13)
+      at TranscriptionClient.transcribeWithBackend (src/shared/services/transcription-client.ts:107:18)
+      at TranscriptionClient.transcribeAudio (src/shared/services/transcription-client.ts:33:12)
+      at Object.<anonymous> (src/shared/services/__tests__/transcription-client.test.ts:99:5)
+
+    console.log
+      [INFO] Retry attempt 1 for transcription
+
+      at Object.info (src/shared/utils/logger.ts:5:24)
+
+    console.warn
+      [WARN] Transcription attempt 2 failed, retrying... { code: 'ECONNABORTED', message: 'timeout of 60000ms exceeded' }
+
+       9 |   },
+      10 |   warn: (message: string, ...args: any[]) => {
+    > 11 |     console.warn(`[WARN] ${message}`, ...args);
+         |             ^
+      12 |   },
+      13 |   debug: (message: string, ...args: any[]) => {
+      14 |     if (isDev) console.debug(`[DEBUG] ${message}`, ...args);
+
+      at Object.warn (src/shared/utils/logger.ts:11:13)
+      at TranscriptionClient.transcribeWithBackend (src/shared/services/transcription-client.ts:107:18)
+      at TranscriptionClient.transcribeAudio (src/shared/services/transcription-client.ts:33:12)
+      at Object.<anonymous> (src/shared/services/__tests__/transcription-client.test.ts:99:5)
+
+    console.log
+      [INFO] Retry attempt 2 for transcription
+
+      at Object.info (src/shared/utils/logger.ts:5:24)
+
+    console.warn
+      [WARN] Transcription attempt 1 failed, retrying... { response: { status: 500 } }
+
+       9 |   },
+      10 |   warn: (message: string, ...args: any[]) => {
+    > 11 |     console.warn(`[WARN] ${message}`, ...args);
+         |             ^
+      12 |   },
+      13 |   debug: (message: string, ...args: any[]) => {
+      14 |     if (isDev) console.debug(`[DEBUG] ${message}`, ...args);
+
+      at Object.warn (src/shared/utils/logger.ts:11:13)
+      at TranscriptionClient.transcribeWithBackend (src/shared/services/transcription-client.ts:107:18)
+      at TranscriptionClient.transcribeAudio (src/shared/services/transcription-client.ts:33:12)
+      at Object.<anonymous> (src/shared/services/__tests__/transcription-client.test.ts:110:20)
+
+    console.log
+      [INFO] Retry attempt 1 for transcription
+
+      at Object.info (src/shared/utils/logger.ts:5:24)
+
+    console.warn
+      [WARN] Transcription attempt 2 failed, retrying... { response: { status: 500 } }
+
+       9 |   },
+      10 |   warn: (message: string, ...args: any[]) => {
+    > 11 |     console.warn(`[WARN] ${message}`, ...args);
+         |             ^
+      12 |   },
+      13 |   debug: (message: string, ...args: any[]) => {
+      14 |     if (isDev) console.debug(`[DEBUG] ${message}`, ...args);
+
+      at Object.warn (src/shared/utils/logger.ts:11:13)
+      at TranscriptionClient.transcribeWithBackend (src/shared/services/transcription-client.ts:107:18)
+      at TranscriptionClient.transcribeAudio (src/shared/services/transcription-client.ts:33:12)
+      at Object.<anonymous> (src/shared/services/__tests__/transcription-client.test.ts:110:20)
+
+    console.log
+      [INFO] Retry attempt 2 for transcription
+
+      at Object.info (src/shared/utils/logger.ts:5:24)
+
+
+Test Suites: 3 failed, 13 passed, 16 total
+Tests:       21 failed, 1 skipped, 127 passed, 149 total
+Snapshots:   0 total
+Time:        11.531 s
+Ran all test suites.
