@@ -1,4 +1,5 @@
 import { logger } from './logger';
+import { AudioContextManager } from './audio-context-manager';
 
 export class AudioMixer {
   private audioContext: AudioContext | null = null;
@@ -7,9 +8,12 @@ export class AudioMixer {
   private micGain: GainNode | null = null;
   private tabGain: GainNode | null = null;
   private destination: MediaStreamAudioDestinationNode | null = null;
+  private analyzers: AnalyserNode[] = [];
+  private startTime: number = 0;
 
-  constructor() {
-    this.audioContext = new AudioContext();
+  constructor(initialGainSettings?: { micGain: number; tabGain: number }) {
+    // Use singleton AudioContext to prevent memory leaks
+    this.audioContext = AudioContextManager.getInstance();
     this.destination = this.audioContext.createMediaStreamDestination();
     
     this.micGain = this.audioContext.createGain();
@@ -18,9 +22,13 @@ export class AudioMixer {
     this.micGain.connect(this.destination);
     this.tabGain.connect(this.destination);
 
-    // Default 50/50 mix
-    this.micGain.gain.value = 0.5;
-    this.tabGain.gain.value = 0.5;
+    // Apply initial gain settings or default 50/50 mix
+    const micGainValue = initialGainSettings?.micGain ?? 0.5;
+    const tabGainValue = initialGainSettings?.tabGain ?? 0.5;
+    this.micGain.gain.value = micGainValue;
+    this.tabGain.gain.value = tabGainValue;
+
+    this.startTime = Date.now();
   }
 
   async mixStreams(micStream: MediaStream | null, tabStream: MediaStream | null): Promise<MediaStream> {
@@ -53,19 +61,58 @@ export class AudioMixer {
     }
   }
 
+  setGain(micGain: number, tabGain: number) {
+    this.setMicrophoneGain(micGain);
+    this.setTabAudioGain(tabGain);
+  }
+
   getMixedStream(): MediaStream | null {
     return this.destination?.stream || null;
   }
 
+  getAudioDuration(): number {
+    return (Date.now() - this.startTime) / 1000;
+  }
+
+  createAnalyzer(): AnalyserNode | null {
+    if (!this.audioContext) return null;
+    
+    const analyzer = this.audioContext.createAnalyser();
+    analyzer.fftSize = 2048;
+    this.analyzers.push(analyzer);
+    return analyzer;
+  }
+
+  disconnectAnalyzers() {
+    this.analyzers.forEach(analyzer => {
+      try {
+        analyzer.disconnect();
+      } catch (error) {
+        logger.warn('Error disconnecting analyzer', error);
+      }
+    });
+    this.analyzers = [];
+  }
+
   stop() {
-    if (this.audioContext) {
-      this.audioContext.close();
-    }
+    // Disconnect all nodes
     this.micSource?.disconnect();
     this.tabSource?.disconnect();
     this.micGain?.disconnect();
     this.tabGain?.disconnect();
     this.destination?.disconnect();
+    
+    // Clean up analyzers
+    this.disconnectAnalyzers();
+    
+    // DON'T close AudioContext - it's managed by AudioContextManager singleton
+    // Just clean up references
+    this.micSource = null;
+    this.tabSource = null;
+    this.micGain = null;
+    this.tabGain = null;
+    this.destination = null;
+    this.audioContext = null;
   }
 
   getAudioContext(): AudioContext | null {

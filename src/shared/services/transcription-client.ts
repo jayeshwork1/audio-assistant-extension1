@@ -1,11 +1,65 @@
 import { apiClient } from './api-service';
+import { browserSTTClient } from './browser-stt-client';
 import { TranscriptionResult } from '../types/transcription';
 import { STTProviderType } from '../types/providers';
+import { UserSettings } from '../types/settings';
 import { API_ENDPOINTS, TRANSCRIPTION_CONFIG } from '../utils/constants';
 import { logger } from '../utils/logger';
 
 class TranscriptionClient {
+  private settings: UserSettings | null = null;
+
+  setSettings(settings: UserSettings) {
+    this.settings = settings;
+  }
+
   async transcribeAudio(
+    audioData: Blob,
+    language: string,
+    sttProvider: STTProviderType
+  ): Promise<TranscriptionResult> {
+    // Route to browser API by default
+    if (sttProvider === STTProviderType.BROWSER) {
+      return await this.transcribeWithBrowser(audioData, language);
+    }
+
+    // For cloud providers, check if backend is enabled
+    if (!this.settings?.sendAudioToBackend) {
+      logger.info('Backend STT disabled, falling back to browser API');
+      return await this.transcribeWithBrowser(audioData, language);
+    }
+
+    // Send to backend for cloud transcription
+    return await this.transcribeWithBackend(audioData, language, sttProvider);
+  }
+
+  private async transcribeWithBrowser(
+    audioData: Blob,
+    language: string
+  ): Promise<TranscriptionResult> {
+    try {
+      logger.info('Transcribing with browser API', { language, size: audioData.size });
+      return await browserSTTClient.transcribeAudio(audioData, language);
+    } catch (error: any) {
+      logger.error('Browser STT failed', error);
+      
+      // If browser API fails and fallback is enabled, try backend
+      if (this.settings?.sttProviderFallback && this.settings?.sendAudioToBackend) {
+        logger.info('Falling back to backend provider', { 
+          fallback: this.settings.sttProviderFallback 
+        });
+        return await this.transcribeWithBackend(
+          audioData, 
+          language, 
+          this.settings.sttProviderFallback
+        );
+      }
+      
+      throw error;
+    }
+  }
+
+  private async transcribeWithBackend(
     audioData: Blob,
     language: string,
     sttProvider: STTProviderType
@@ -20,7 +74,7 @@ class TranscriptionClient {
         }
 
         const formData = new FormData();
-        formData.append('audio', audioData, 'recording.webm');
+        formData.append('audio', audioData, 'recording.wav'); // Now using WAV format
         formData.append('language', language);
         formData.append('sttProvider', sttProvider);
 

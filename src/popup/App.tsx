@@ -27,7 +27,7 @@ export const App: React.FC = () => {
     stopRecording,
     switchAudioMode,
     audioBlob,
-  } = useAudio(settings.audioMode);
+  } = useAudio(settings.audioMode, settings.gainSettings);
 
   const {
     isTranscribing,
@@ -38,7 +38,7 @@ export const App: React.FC = () => {
     startTranscription,
     clearTranscript,
     clearError,
-  } = useTranscription();
+  } = useTranscription(settings);
 
   const [showSettings, setShowSettings] = useState(false);
   const [showHistory, setShowHistory] = useState(false);

@@ -1,4 +1,5 @@
 export enum STTProviderType {
+  BROWSER = 'browser',
   GROQ = 'groq',
   WHISPER_CPP = 'whisper_cpp',
   OPENAI = 'openai',
@@ -19,6 +20,8 @@ export interface STTProvider {
   name: string;
   description: string;
   isFree: boolean;
+  requiresBackend?: boolean;
+  requiresApiKey?: boolean;
 }
 
 export interface AIProvider {

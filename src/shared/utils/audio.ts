@@ -1,5 +1,7 @@
 import { AudioMode } from '../types/audio';
 import { AudioMixer } from './audio-mixer';
+import { WAVEncoder } from './wav-encoder';
+import { AudioContextManager } from './audio-context-manager';
 import { logger } from './logger';
 
 export class AudioCaptureService {
@@ -10,13 +12,25 @@ export class AudioCaptureService {
   private chunks: Blob[] = [];
   private mixer: AudioMixer | null = null;
 
-  async startRecording(mode: AudioMode): Promise<void> {
+  async startRecording(mode: AudioMode, gainSettings?: { micGain: number; tabGain: number }): Promise<void> {
     this.chunks = [];
-    this.mixer = new AudioMixer();
+    this.mixer = new AudioMixer(gainSettings);
 
     try {
       if (mode === 'mic-only' || mode === 'mic+tab') {
-        this.micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        try {
+          this.micStream = await navigator.mediaDevices.getUserMedia({ 
+            audio: {
+              echoCancellation: true,
+              noiseSuppression: true,
+              autoGainControl: true,
+            }
+          });
+        } catch (err: any) {
+          logger.error('Failed to get microphone', err);
+          const message = this.getMicrophoneErrorMessage(err);
+          throw new Error(message);
+        }
       }
 
       if (mode === 'tab-only' || mode === 'mic+tab') {
@@ -27,17 +41,32 @@ export class AudioCaptureService {
             preferCurrentTab: true,
           });
           
+          // Stop video tracks immediately - we only need audio
           const videoTracks = this.tabStream?.getVideoTracks();
           videoTracks?.forEach(track => track.stop());
-        } catch (err) {
+
+          // Check if audio tracks are present
+          const audioTracks = this.tabStream?.getAudioTracks();
+          if (!audioTracks || audioTracks.length === 0) {
+            throw new Error('No audio tracks in tab stream');
+          }
+        } catch (err: any) {
           logger.error('Failed to get tab audio', err);
-          if (mode === 'tab-only') throw err;
+          const message = this.getTabAudioErrorMessage(err);
+          
+          if (mode === 'tab-only') {
+            throw new Error(message);
+          } else {
+            // For mic+tab mode, warn but continue with mic only
+            logger.warn('Continuing with microphone only', { originalMode: mode });
+          }
         }
       }
 
       this.mixedStream = await this.mixer.mixStreams(this.micStream, this.tabStream);
       
-      // Use standard MediaRecorder, but note it usually outputs webm/opus in Chrome
+      // Use standard MediaRecorder - outputs webm/opus
+      // We'll convert to WAV on stop
       this.mediaRecorder = new MediaRecorder(this.mixedStream);
       this.mediaRecorder.ondataavailable = (e) => {
         if (e.data.size > 0) {
@@ -53,19 +82,55 @@ export class AudioCaptureService {
   }
 
   stopRecording(): Promise<Blob> {
-    return new Promise((resolve) => {
-      if (this.mediaRecorder) {
-        this.mediaRecorder.onstop = async () => {
-          const webmBlob = new Blob(this.chunks, { type: 'audio/webm' });
-          // In a real app, you might want to convert webm to wav here using a worker or library
-          // For now, we'll return the blob as is, but labeled as requested
-          this.resetAudio();
-          resolve(webmBlob);
-        };
-        this.mediaRecorder.stop();
-      } else {
+    return new Promise((resolve, reject) => {
+      if (!this.mediaRecorder) {
         resolve(new Blob([], { type: 'audio/wav' }));
+        return;
       }
+
+      // Set timeout for onstop callback
+      const timeout = setTimeout(() => {
+        logger.error('MediaRecorder onstop timeout');
+        this.resetAudio();
+        reject(new Error('Recording stop timeout'));
+      }, 5000);
+
+      this.mediaRecorder.onstop = async () => {
+        clearTimeout(timeout);
+        
+        try {
+          const webmBlob = new Blob(this.chunks, { type: 'audio/webm' });
+          
+          if (webmBlob.size === 0) {
+            logger.error('No audio data recorded');
+            this.resetAudio();
+            reject(new Error('No audio detected during recording'));
+            return;
+          }
+
+          // Convert WebM to WAV format for better STT compatibility
+          const audioContext = AudioContextManager.getInstance();
+          await AudioContextManager.resume();
+          
+          const audioBuffer = await WAVEncoder.blobToAudioBuffer(webmBlob, audioContext);
+          const wavBlob = WAVEncoder.encodeToWav(audioBuffer, 16000); // 16kHz for STT
+          
+          logger.info('Recording stopped and converted to WAV', {
+            originalSize: webmBlob.size,
+            wavSize: wavBlob.size,
+            duration: audioBuffer.duration,
+          });
+
+          this.resetAudio();
+          resolve(wavBlob);
+        } catch (err) {
+          logger.error('Failed to convert audio to WAV', err);
+          this.resetAudio();
+          reject(new Error('Failed to process audio recording'));
+        }
+      };
+
+      this.mediaRecorder.stop();
     });
   }
 
@@ -126,14 +191,20 @@ export class AudioCaptureService {
   }
 
   resetAudio() {
-    this.micStream?.getTracks().forEach(t => t.stop());
-    this.tabStream?.getTracks().forEach(t => t.stop());
+    try {
+      this.micStream?.getTracks().forEach(t => t.stop());
+      this.tabStream?.getTracks().forEach(t => t.stop());
+    } catch (err) {
+      logger.warn('Error stopping tracks', err);
+    }
+    
     this.micStream = null;
     this.tabStream = null;
     this.mixedStream = null;
     this.mediaRecorder = null;
     this.mixer?.stop();
     this.mixer = null;
+    this.chunks = [];
   }
 
   getMicrophoneStream() { return this.micStream; }
@@ -141,4 +212,36 @@ export class AudioCaptureService {
   getMixedStream() { return this.mixedStream; }
   
   getAudioContext() { return this.mixer?.getAudioContext(); }
+
+  private getMicrophoneErrorMessage(error: any): string {
+    if (error.name === 'NotAllowedError' || error.name === 'PermissionDeniedError') {
+      return 'Microphone permission denied. Please allow microphone access in your browser settings.';
+    }
+    if (error.name === 'NotFoundError' || error.name === 'DevicesNotFoundError') {
+      return 'No microphone found. Please connect a microphone and try again.';
+    }
+    if (error.name === 'NotReadableError' || error.name === 'TrackStartError') {
+      return 'Microphone is already in use by another application.';
+    }
+    if (error.name === 'OverconstrainedError') {
+      return 'Microphone does not support the requested audio constraints.';
+    }
+    return `Failed to access microphone: ${error.message || 'Unknown error'}`;
+  }
+
+  private getTabAudioErrorMessage(error: any): string {
+    if (error.message?.includes('No audio tracks')) {
+      return 'Tab audio not available. Please ensure the tab is playing audio and "Share audio" is checked.';
+    }
+    if (error.name === 'NotAllowedError' || error.message?.includes('cancelled')) {
+      return 'Screen sharing cancelled by user.';
+    }
+    if (error.name === 'NotSupportedError') {
+      return 'Tab audio not available in this browser. Please use Chrome, Edge, or a compatible browser.';
+    }
+    if (error.name === 'NotFoundError') {
+      return 'No tab audio source found. Please try again.';
+    }
+    return `Failed to capture tab audio: ${error.message || 'Unknown error'}`;
+  }
 }
