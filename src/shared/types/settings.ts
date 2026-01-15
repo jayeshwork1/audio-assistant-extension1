@@ -1,5 +1,6 @@
 import { AudioMode } from './audio';
 import { STTProviderType, AIProviderType } from './providers';
+import { ResponseStyle } from './response-styles';
 
 export interface UserSettings {
   audioMode: AudioMode;
@@ -15,6 +16,12 @@ export interface UserSettings {
     micGain: number;
     tabGain: number;
   };
+  // AI Response Settings (Task 4)
+  aiResponsesEnabled: boolean;
+  defaultResponseStyle: ResponseStyle;
+  aiApiKey: string;
+  aiTemperature: number;
+  sessionCleanupDays: number;
 }
 
 export const DEFAULT_SETTINGS: UserSettings = {
@@ -30,4 +37,10 @@ export const DEFAULT_SETTINGS: UserSettings = {
     micGain: 0.5,
     tabGain: 0.5,
   },
+  // AI Response Settings defaults
+  aiResponsesEnabled: true,
+  defaultResponseStyle: ResponseStyle.FORMAL,
+  aiApiKey: '',
+  aiTemperature: 1.0,
+  sessionCleanupDays: 7,
 };
