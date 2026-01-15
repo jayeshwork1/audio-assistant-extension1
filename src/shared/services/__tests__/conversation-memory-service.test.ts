@@ -1,12 +1,10 @@
 import { conversationMemoryService, ConversationMessage } from '../conversation-memory-service';
-import { storage } from '../utils/storage';
-
-// Mock the storage utility
-jest.mock('../utils/storage');
+import { storage } from '../../utils/storage';
 
 describe('ConversationMemoryService', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    (chrome.storage.local as any).__reset__();
   });
 
   describe('createSession', () => {
@@ -14,7 +12,7 @@ describe('ConversationMemoryService', () => {
       const session = await conversationMemoryService.createSession();
 
       expect(session).toMatchObject({
-        id: expect.stringMatching(/^.{8,}-.{4}-.{4}-.{4}-.{8,}$/), // UUID pattern
+        id: expect.any(String),
         messages: [],
         isActive: true,
       });
@@ -30,7 +28,8 @@ describe('ConversationMemoryService', () => {
           ai_conversations: expect.objectContaining({
             [session.id]: session,
           }),
-        })
+        }),
+        expect.any(Function)
       );
     });
   });

@@ -144,6 +144,11 @@ export class AIResponseClient {
   }
 
   private handleError(error: any): Error {
+    // If it's already an error with our specific messages, re-throw it
+    if (error.message === 'Invalid response format from AI backend') {
+      return error;
+    }
+
     if (error.response) {
       const status = error.response.status;
       const message = error.response.data?.message || error.response.data?.error;

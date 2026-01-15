@@ -137,7 +137,7 @@ export class ContextAwarenessService {
 
     if (score > 0.7) return Formality.FORMAL;
     if (score > 0.5) return Formality.PROFESSIONAL;
-    if (score > 0.3) return Formality.CASUAL;
+    if (score > 0.15) return Formality.CASUAL;
     return Formality.CONVERSATIONAL;
   }
 
@@ -196,7 +196,7 @@ export class ContextAwarenessService {
    */
   generateSystemPrompt(context: DetectedContext, language: string = 'English'): string {
     const meetingContext = context.meetingType !== MeetingType.CASUAL
-      ? ` in a ${context.meetingType} meeting`
+      ? ` in ${['a', 'e', 'i', 'o', 'u'].includes(context.meetingType.charAt(0).toLowerCase()) ? 'an' : 'a'} ${context.meetingType} meeting`
       : '';
 
     const domainContext = context.domain !== Domain.GENERAL

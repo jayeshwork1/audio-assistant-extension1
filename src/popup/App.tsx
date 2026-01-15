@@ -9,7 +9,11 @@ import { TranscriptDisplay } from './components/TranscriptDisplay';
 import { SettingsPanel } from './components/SettingsPanel';
 import { TranscriptHistory } from './components/TranscriptHistory';
 import { ProviderIndicator } from './components/ProviderIndicator';
+import { ResponseStyleSelector } from './components/ResponseStyleSelector';
+import { AIResponseDisplay } from './components/AIResponseDisplay';
+import { useAIResponse } from './hooks/useAIResponse';
 import { Transcript } from '../shared/types/transcription';
+import { ResponseStyle } from '../shared/types/response-styles';
 import './styles/App.css';
 
 export const App: React.FC = () => {
@@ -40,14 +44,25 @@ export const App: React.FC = () => {
     clearError,
   } = useTranscription(settings);
 
+  const {
+    isLoading: aiLoading,
+    error: aiError,
+    response: aiResponse,
+    styledResponse,
+    generateResponse,
+    clearResponse: clearAIResponse,
+  } = useAIResponse();
+
   const [showSettings, setShowSettings] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
+  const [selectedStyle, setSelectedStyle] = useState<ResponseStyle>(ResponseStyle.FORMAL);
   const [selectedHistoryTranscript, setSelectedHistoryTranscript] = useState<Transcript | null>(null);
   const recordingStartTimeRef = useRef<number | null>(null);
 
   const handleStartRecording = async () => {
     recordingStartTimeRef.current = Date.now();
     clearTranscript();
+    clearAIResponse();
     setSelectedHistoryTranscript(null);
     await startRecording();
   };
@@ -75,9 +90,17 @@ export const App: React.FC = () => {
     }
   };
 
+  const handleGenerateAIResponse = () => {
+    const text = selectedHistoryTranscript?.transcript || currentTranscript;
+    if (text) {
+      generateResponse(text, selectedStyle);
+    }
+  };
+
   const handleSelectHistoryTranscript = (transcript: Transcript) => {
     setSelectedHistoryTranscript(transcript);
     clearTranscript();
+    clearAIResponse();
   };
 
   const displayedTranscript = selectedHistoryTranscript?.transcript || currentTranscript;
@@ -160,6 +183,47 @@ export const App: React.FC = () => {
                 error={transcriptionError}
                 onClearError={clearError}
               />
+
+              {displayedTranscript && !isRecording && !isTranscribing && (
+                <div className="mt-6 pt-6 border-t border-gray-200 dark:border-gray-700 space-y-6">
+                  <ResponseStyleSelector 
+                    selectedStyle={selectedStyle}
+                    onStyleChange={setSelectedStyle}
+                    disabled={aiLoading}
+                  />
+                  
+                  <button
+                    onClick={handleGenerateAIResponse}
+                    disabled={aiLoading}
+                    className={`
+                      w-full py-3 px-4 rounded-xl font-bold text-sm transition-all shadow-sm flex items-center justify-center space-x-2
+                      ${aiLoading 
+                        ? 'bg-gray-100 dark:bg-gray-800 text-gray-400 cursor-not-allowed' 
+                        : 'bg-blue-600 text-white hover:bg-blue-700 active:transform active:scale-[0.98]'}
+                    `}
+                  >
+                    {aiLoading ? (
+                      <>
+                        <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                        <span>Generating...</span>
+                      </>
+                    ) : (
+                      <>
+                        <span>✨</span>
+                        <span>Generate AI Response</span>
+                      </>
+                    )}
+                  </button>
+
+                  <AIResponseDisplay 
+                    response={aiResponse}
+                    styledResponse={styledResponse}
+                    isLoading={aiLoading}
+                    error={aiError}
+                    onClear={clearAIResponse}
+                  />
+                </div>
+              )}
             </div>
 
             {showHistory && (

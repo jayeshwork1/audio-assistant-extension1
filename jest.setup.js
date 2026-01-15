@@ -84,15 +84,17 @@ Object.assign(navigator, {
 });
 
 // Mock uuid module
+let uuidCounter = 0;
 jest.mock('uuid', () => ({
-  v4: jest.fn(() => `mock-uuid-${Date.now()}`),
+  v4: jest.fn(() => `mock-uuid-${Date.now()}-${uuidCounter++}`),
 }));
 
 // Mock crypto.randomUUID for Node.js environment
+let cryptoCounter = 0;
 if (typeof global.crypto === 'undefined') {
   global.crypto = {
-    randomUUID: jest.fn(() => `mock-uuid-${Date.now()}`),
+    randomUUID: jest.fn(() => `mock-uuid-${Date.now()}-${cryptoCounter++}`),
   };
 } else if (!global.crypto.randomUUID) {
-  global.crypto.randomUUID = jest.fn(() => `mock-uuid-${Date.now()}`);
+  global.crypto.randomUUID = jest.fn(() => `mock-uuid-${Date.now()}-${cryptoCounter++}`);
 }
